@@ -44,8 +44,14 @@ the schema from the publication binding and the rows from Data Management.
 ## Security model
 
 Personal reads use the authenticated Spring Security context. JWT bearer
-requests use the validated token. Requests without a validated personal token
-fail closed.
+requests use the validated token. Browser OIDC requests use Spring Security's
+`OAuth2AuthorizedClientManager` and refresh-token provider. A failed refresh
+causes the read to fail closed. The bounded in-memory client store removes the
+authorized client at logout and when the HTTP session ends, including timeout
+and invalidation. Sessions for the same principal and client registration share
+one stored client. Ending any of those sessions removes that client, and
+subsequent reads from the other sessions fail closed until the user signs in
+again.
 
 ## Snapshot cache
 
@@ -63,7 +69,10 @@ Data Management permission change.
 Disable GeoWebCache tile caching for `kommonitor-http` layers, including tile
 caching through layer groups. Its tile keys do not distinguish viewer identities.
 
-The unit tests simulate Data Management responses on loopback.
+The unit tests simulate Data Management responses on loopback and exercise
+Spring's refresh provider with a mocked token response client. Verifying
+identity-provider refresh and session expiry with GeoServer requires an
+integrated deployment.
 
 ## License
 

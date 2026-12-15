@@ -56,6 +56,7 @@ import org.json.JSONObject;
 import org.locationtech.jts.geom.Geometry;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
 
 /** Publishes a read-only Data Management resource using its registered native descriptor. */
@@ -277,6 +278,14 @@ public final class SnapshotFactory implements DataStoreFactorySpi {
                     String token = bearer.getToken().getTokenValue();
                     if (token != null) {
                         Identity identity = bearerIdentity(bearer, token);
+                        return snapshot(http, new SnapshotKey(binding.key, identity), token);
+                    }
+                }
+                if (auth instanceof OAuth2AuthenticationToken oidc) {
+                    String token = BrowserBridge.token(oidc);
+                    if (token != null) {
+                        Identity identity =
+                                new Identity("oidc", oidc.getAuthorizedClientRegistrationId(), null, auth.getName());
                         return snapshot(http, new SnapshotKey(binding.key, identity), token);
                     }
                 }
