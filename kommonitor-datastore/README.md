@@ -53,6 +53,10 @@ one stored client. Ending any of those sessions removes that client, and
 subsequent reads from the other sessions fail closed until the user signs in
 again.
 
+GetCapabilities hides a KomMonitor layer whose snapshot the current identity
+cannot read. Group bounds include only visible children. GetMap and GetFeature
+requests for an unreadable private layer fail closed.
+
 ## Snapshot cache
 
 Successful snapshots use an in-memory cache keyed by the publication binding
