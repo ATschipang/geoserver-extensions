@@ -57,6 +57,29 @@ GetCapabilities hides a KomMonitor layer whose snapshot the current identity
 cannot read. Group bounds include only visible children. GetMap and GetFeature
 requests for an unreadable private layer fail closed.
 
+## HTTP cache policy
+
+A `kommonitor-http` feature type is private unless `publicResource` is true.
+For WMS and WFS, the extension replaces existing `Cache-Control` and `Expires`
+headers with `Cache-Control: private, no-store` in the following cases.
+
+- A layer name in `LAYERS`, `QUERY_LAYERS`, `LAYER`, `TYPENAME`, or `TYPENAMES`
+  matches a private layer or a group containing one, including nested groups.
+  Parameter names are case-insensitive. Layer names match by qualified or local
+  name, including in comma-separated lists and WFS 2.0 parenthesized lists.
+- The raw catalog contains a private layer and the request is an authenticated
+  GetCapabilities or an operation without usable layer names, such as an XML
+  POST. The extension leaves the request body to GeoServer.
+- A private snapshot is requested during processing, even if the request was
+  classified earlier.
+
+The early policy covers errors before normal response handling. Anonymous
+GetCapabilities and resolved services outside WMS and WFS retain GeoServer's
+headers. An unresolved request on the general OWS endpoint may receive the
+private policy until GeoServer identifies its service and operation. Requests
+naming only public or unrelated layers keep the normal policy unless they
+request a private snapshot.
+
 ## Snapshot cache
 
 Successful snapshots use an in-memory cache keyed by the publication binding

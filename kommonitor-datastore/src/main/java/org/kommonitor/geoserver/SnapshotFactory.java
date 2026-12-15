@@ -63,6 +63,8 @@ import org.springframework.security.oauth2.server.resource.authentication.Abstra
 public final class SnapshotFactory implements DataStoreFactorySpi {
     static final String DATASTORE_TYPE = "kommonitor-http";
 
+    static final String PRIVATE_REQUEST_ATTRIBUTE = SnapshotFactory.class.getName() + ".private";
+
     private static final HttpClient CLIENT =
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
@@ -272,6 +274,7 @@ public final class SnapshotFactory implements DataStoreFactorySpi {
             if (binding.key.publicResource()) {
                 return snapshot(http, new SnapshotKey(binding.key, null), null);
             }
+            http.setAttribute(PRIVATE_REQUEST_ATTRIBUTE, Boolean.TRUE);
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated()) {
                 if (auth instanceof AbstractOAuth2TokenAuthenticationToken<?> bearer) {

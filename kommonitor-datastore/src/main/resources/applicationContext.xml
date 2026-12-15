@@ -8,4 +8,8 @@
     </bean>
 
     <bean id="kommonitorCatalogProjection" class="org.kommonitor.geoserver.CatalogProjection"/>
+
+    <bean id="kommonitorPrivateResponse" class="org.kommonitor.geoserver.PrivateResponse">
+        <constructor-arg ref="rawCatalog"/>
+    </bean>
 </beans>
